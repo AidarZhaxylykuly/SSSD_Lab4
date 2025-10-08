@@ -1,0 +1,9 @@
+service_name: vuln-service
+admin_email: admin@example.com
+aws:
+access_key: AKIAEXAMPLEINCONFIG
+secret_key: secret-in-config
+database:
+host: localhost
+user: appuser
+password: dbpasswordcommitted
