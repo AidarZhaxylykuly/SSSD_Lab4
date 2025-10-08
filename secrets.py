@@ -1,2 +1,4 @@
-API_KEY = 'AKIAEXAMPLEKEYTHATISSECRET123456'
-DB_PASSWORD = 'P@ssw0rd!'
+import os
+
+API_KEY = os.getenv('API_KEY')
+DB_PASSWORD = os.getenv('DB_PASSWORD')

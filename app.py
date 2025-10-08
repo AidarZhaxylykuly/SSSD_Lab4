@@ -1,33 +1,41 @@
 from flask import Flask, request, jsonify
-import yaml
-import secrets as s
-import pickle
+import os
+import json
+import logging
 
 app = Flask(__name__)
 
-with open('config.yaml', 'r') as f:
-CONFIG = yaml.safe_load(f)
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+SERVICE_NAME = os.getenv('SERVICE_NAME', 'vuln-service')
+API_KEY_PREVIEW = os.getenv('API_KEY', '')[:8]
 
 @app.route('/')
 def index():
-# return a value that uses the hardcoded secret
-return jsonify({
-'message': 'Hello',
-'service': CONFIG.get('service_name'),
-'api_key_preview': s.API_KEY[:8]  # leaks secret prefix
-})
+    return jsonify({
+        'message': 'Hello',
+        'service': SERVICE_NAME,
+        'api_key_preview': API_KEY_PREVIEW
+    })
 
 @app.route('/error')
 def error():
-# uncaught exception with internal details
-raise RuntimeError('Something went wrong with processing user=%s' % request.args.get('user'))
+    user = request.args.get('user')
+    try:
+        raise RuntimeError('Simulated failure for user=%s' % user)
+    except Exception:
+        logger.exception('Error while handling /error for user=%s', user)
+        return jsonify({'error': 'Internal server error'}), 500
 
 @app.route('/deserialize', methods=['POST'])
 def deserialize():
-# insecure: untrusted pickle deserialization
-data = request.get_data()
-obj = pickle.loads(data) 
-return jsonify({'received': str(obj)})
+    # Accept json only
+    try:
+        obj = request.get_json(force=True)
+    except Exception:
+        return jsonify({'error': 'Invalid JSON payload'}), 400
+    return jsonify({'received': obj})
 
 if __name__ == '__main__':
-app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
