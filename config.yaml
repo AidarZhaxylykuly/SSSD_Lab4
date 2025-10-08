@@ -1,9 +1,9 @@
-service_name: vuln-service
+service_name: your-service-name
 admin_email: admin@example.com
 aws:
-access_key: AKIAEXAMPLEINCONFIG
-secret_key: secret-in-config
+  access_key: "<AWS_ACCESS_KEY>"
+  secret_key: "<AWS_SECRET_KEY>"
 database:
-host: localhost
-user: appuser
-password: dbpasswordcommitted
+  host: db.example.com
+  user: appuser
+  password: "<DB_PASSWORD>"
